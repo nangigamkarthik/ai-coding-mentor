@@ -1,0 +1,16 @@
+.git
+.venv
+.env
+.env.*
+**/node_modules
+**/.npm-cache
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.terraform
+**/*.tfstate*
+**/*.tfvars
+.aws
+.codex
+.agents

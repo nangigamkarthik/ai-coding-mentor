@@ -1,0 +1,85 @@
+x-backend: &backend
+  restart: unless-stopped
+  environment: &app-env
+    DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/codementor
+    SECRET_KEY: ${SECRET_KEY:-change-this-in-production-super-secret-key-32-chars}
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    PERSISTENCE_ENABLED: 'true'
+    REQUIRE_AUTH: 'true'
+    REDIS_URL: redis://redis:6379/0
+    QDRANT_URL: http://qdrant:6333
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    REVIEW_MODEL: ${REVIEW_MODEL:-gpt-4o-mini}
+    GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+    GITHUB_PRIVATE_KEY: ${GITHUB_PRIVATE_KEY:-}
+    GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+
+services:
+  migrate:
+    build: {context: ., dockerfile: infrastructure/docker/api.Dockerfile, target: api}
+    environment: *app-env
+    command: [alembic, upgrade, head]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *backend
+    build: {context: ., dockerfile: infrastructure/docker/api.Dockerfile, target: api}
+    ports: ['127.0.0.1:8000:8000']
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 8
+  worker:
+    <<: *backend
+    build: {context: ., dockerfile: infrastructure/docker/api.Dockerfile, target: worker}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    build: {context: ., dockerfile: infrastructure/docker/web.Dockerfile}
+    restart: unless-stopped
+    ports: ['127.0.0.1:3000:3000']
+    depends_on:
+      api: {condition: service_healthy}
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: codementor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_data:

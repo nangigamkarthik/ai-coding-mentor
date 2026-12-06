@@ -1,0 +1,49 @@
+name: CodeMentor checks
+on: [push, pull_request, workflow_call]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install '.[dev]'
+      - run: ruff check ai analyzers apps/api database sandbox tests --select E9,F63,F7,F82
+      - run: pytest -q
+      - run: python -m ai.evaluation.benchmark > benchmark.json
+      - run: python -c "import json; r=json.load(open('benchmark.json')); assert not r['mismatches'] and not r['counts']['incomplete']"
+      - uses: actions/upload-artifact@v4
+        with: {name: static-benchmark, path: benchmark.json}
+  web:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: apps/web}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json}
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: docker compose up --build -d --wait --wait-timeout 300
+      - run: python tests/e2e/compose_smoke.py
+      - run: docker build -t codementor-sandbox:local sandbox
+      - run: |
+          python -c "from sandbox.runner import run_tests; code, log = run_tests('def add(a,b): return a+b', 'from submission import add\ndef test_add(): assert add(2,3)==5'); print(log); assert code == 0"
+      - if: always()
+        run: docker compose down
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infrastructure/terraform init -backend=false
+      - run: terraform -chdir=infrastructure/terraform validate

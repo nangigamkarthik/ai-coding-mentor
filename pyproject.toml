@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "code-mentor-ai"
+version = "0.1.0"
+description = "Multi-Agent AI Code Review & Developer Learning Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.28.0",
+    "pydantic>=2.6.0",
+    "pydantic-settings>=2.2.0",
+    "sqlalchemy[asyncio]>=2.0.28",
+    "asyncpg>=0.29.0",
+    "psycopg[binary]>=3.2,<4",
+    "alembic>=1.13.0",
+    "redis>=5.0.0",
+    "langchain>=0.1.14",
+    "langchain-community>=0.0.31",
+    "langchain-openai>=1,<2",
+    "langgraph>=1,<2",
+    "qdrant-client>=1.8.0",
+    "ruff>=0.3.0",
+    "bandit>=1.7.8",
+    "radon>=6.0.1",
+    "pyjwt[crypto]>=2.8.0",
+    "bcrypt>=4.1.0",
+    "email-validator>=2.0.0",
+    "httpx>=0.27.0",
+    "python-multipart>=0.0.9"
+]
+
+[project.optional-dependencies]
+dev = [
+    "aiosqlite>=0.20",
+    "pytest>=8.1.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "black>=24.3.0",
+    "isort>=5.13.0",
+    "mypy>=1.9.0"
+]
+
+[tool.setuptools.packages.find]
+include = ["ai*", "analyzers*", "apps.api*", "database*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"ai.rag.knowledge" = ["*.md"]
+"database.migrations" = ["script.py.mako"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

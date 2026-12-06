@@ -1,0 +1,338 @@
+[
+  {
+    "id": "F401-present-1",
+    "rule": "F401",
+    "source": "import math\nprint(1)",
+    "expected": true
+  },
+  {
+    "id": "F401-present-2",
+    "rule": "F401",
+    "source": "from pathlib import Path\nname = 'file'",
+    "expected": true
+  },
+  {
+    "id": "F401-present-3",
+    "rule": "F401",
+    "source": "import json as serializer\nprint('ready')",
+    "expected": true
+  },
+  {
+    "id": "F401-present-4",
+    "rule": "F401",
+    "source": "from collections import Counter, deque\nprint(Counter())",
+    "expected": true
+  },
+  {
+    "id": "F401-absent-1",
+    "rule": "F401",
+    "source": "import math\nprint(math.pi)",
+    "expected": false
+  },
+  {
+    "id": "F401-absent-2",
+    "rule": "F401",
+    "source": "from pathlib import Path\nprint(Path.cwd())",
+    "expected": false
+  },
+  {
+    "id": "F401-absent-3",
+    "rule": "F401",
+    "source": "import json as serializer\nprint(serializer.dumps([]))",
+    "expected": false
+  },
+  {
+    "id": "F401-absent-4",
+    "rule": "F401",
+    "source": "from collections import deque\nqueue = deque()",
+    "expected": false
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-present-1",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def append_item(items=[]):\n    return items",
+    "expected": true
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-present-2",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def options(config={}):\n    return config",
+    "expected": true
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-present-3",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def collect(x, seen=[]):\n    seen.append(x)\n    return seen",
+    "expected": true
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-present-4",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def submit(metadata={'ready': True}):\n    return metadata",
+    "expected": true
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-absent-1",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def append_item(items=None):\n    return [] if items is None else items",
+    "expected": false
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-absent-2",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def options(config=()):\n    return dict(config)",
+    "expected": false
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-absent-3",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def collect(x, seen):\n    return [*seen, x]",
+    "expected": false
+  },
+  {
+    "id": "AST-MUTABLE-DEFAULT-absent-4",
+    "rule": "AST-MUTABLE-DEFAULT",
+    "source": "def submit(ready=True):\n    return {'ready': ready}",
+    "expected": false
+  },
+  {
+    "id": "AST-BARE-EXCEPT-present-1",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "try:\n    int('a')\nexcept:\n    pass",
+    "expected": true
+  },
+  {
+    "id": "AST-BARE-EXCEPT-present-2",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "def read(x):\n    try:\n        return x[0]\n    except:\n        return None",
+    "expected": true
+  },
+  {
+    "id": "AST-BARE-EXCEPT-present-3",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "try:\n    open('notes.txt').close()\nexcept:\n    raise",
+    "expected": true
+  },
+  {
+    "id": "AST-BARE-EXCEPT-present-4",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "try:\n    value = 1 / 0\nexcept:\n    value = None",
+    "expected": true
+  },
+  {
+    "id": "AST-BARE-EXCEPT-absent-1",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "try:\n    int('a')\nexcept ValueError:\n    pass",
+    "expected": false
+  },
+  {
+    "id": "AST-BARE-EXCEPT-absent-2",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "def read(x):\n    return next(iter(x), None)",
+    "expected": false
+  },
+  {
+    "id": "AST-BARE-EXCEPT-absent-3",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "with open('notes.txt') as stream:\n    line = stream.readline()",
+    "expected": false
+  },
+  {
+    "id": "AST-BARE-EXCEPT-absent-4",
+    "rule": "AST-BARE-EXCEPT",
+    "source": "def maybe_ratio(n):\n    return 1 / n if n else None",
+    "expected": false
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-present-1",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "try:\n    int('text')\nexcept Exception:\n    pass",
+    "expected": true
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-present-2",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "def parse(s):\n    try:\n        return float(s)\n    except Exception as error:\n        return str(error)",
+    "expected": true
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-present-3",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "try:\n    answer = {}['name']\nexcept Exception:\n    answer = ''",
+    "expected": true
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-present-4",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "try:\n    list(None)\nexcept Exception:\n    raise",
+    "expected": true
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-absent-1",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "try:\n    int('text')\nexcept ValueError:\n    pass",
+    "expected": false
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-absent-2",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "def parse(s):\n    return float(s)",
+    "expected": false
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-absent-3",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "answer = {}.get('name', '')",
+    "expected": false
+  },
+  {
+    "id": "AST-BROAD-EXCEPT-absent-4",
+    "rule": "AST-BROAD-EXCEPT",
+    "source": "try:\n    list(None)\nexcept TypeError:\n    raise",
+    "expected": false
+  },
+  {
+    "id": "F821-present-1",
+    "rule": "F821",
+    "source": "print(missing_value)",
+    "expected": true
+  },
+  {
+    "id": "F821-present-2",
+    "rule": "F821",
+    "source": "def area(r):\n    return pi * r * r",
+    "expected": true
+  },
+  {
+    "id": "F821-present-3",
+    "rule": "F821",
+    "source": "items = [first_item]",
+    "expected": true
+  },
+  {
+    "id": "F821-present-4",
+    "rule": "F821",
+    "source": "def share():\n    return unknown_user.name",
+    "expected": true
+  },
+  {
+    "id": "F821-absent-1",
+    "rule": "F821",
+    "source": "missing_value = 0\nprint(missing_value)",
+    "expected": false
+  },
+  {
+    "id": "F821-absent-2",
+    "rule": "F821",
+    "source": "from math import pi\ndef area(r):\n    return pi * r * r",
+    "expected": false
+  },
+  {
+    "id": "F821-absent-3",
+    "rule": "F821",
+    "source": "first_item = 1\nitems = [first_item]",
+    "expected": false
+  },
+  {
+    "id": "F821-absent-4",
+    "rule": "F821",
+    "source": "def share(user):\n    return user.name",
+    "expected": false
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-present-1",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "def unfinished(:\n    pass",
+    "expected": true
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-present-2",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "if True\n    print('hi')",
+    "expected": true
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-present-3",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "values = [1, 2",
+    "expected": true
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-present-4",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "def total(x):\nreturn x",
+    "expected": true
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-absent-1",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "def finished():\n    pass",
+    "expected": false
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-absent-2",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "if True:\n    print('hi')",
+    "expected": false
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-absent-3",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "values = [1, 2]",
+    "expected": false
+  },
+  {
+    "id": "AST-SYNTAX-ERROR-absent-4",
+    "rule": "AST-SYNTAX-ERROR",
+    "source": "def total(x):\n    return x",
+    "expected": false
+  },
+  {
+    "id": "B101-present-1",
+    "rule": "B101",
+    "source": "def positive(x):\n    assert x > 0",
+    "expected": true
+  },
+  {
+    "id": "B101-present-2",
+    "rule": "B101",
+    "source": "assert len(['a']) == 1",
+    "expected": true
+  },
+  {
+    "id": "B101-present-3",
+    "rule": "B101",
+    "source": "def get_first(xs):\n    assert xs\n    return xs[0]",
+    "expected": true
+  },
+  {
+    "id": "B101-present-4",
+    "rule": "B101",
+    "source": "class Queue:\n    def put(self, item):\n        assert item is not None",
+    "expected": true
+  },
+  {
+    "id": "B101-absent-1",
+    "rule": "B101",
+    "source": "def positive(x):\n    return x > 0",
+    "expected": false
+  },
+  {
+    "id": "B101-absent-2",
+    "rule": "B101",
+    "source": "value = len(['a']) == 1",
+    "expected": false
+  },
+  {
+    "id": "B101-absent-3",
+    "rule": "B101",
+    "source": "def get_first(xs):\n    if not xs:\n        raise ValueError('empty')\n    return xs[0]",
+    "expected": false
+  },
+  {
+    "id": "B101-absent-4",
+    "rule": "B101",
+    "source": "class Queue:\n    def put(self, item):\n        if item is None:\n            raise ValueError('missing item')",
+    "expected": false
+  }
+]
