@@ -2,6 +2,8 @@
 import dynamic from "next/dynamic";
 import {useEffect, useState} from "react";
 import Account from "../components/account";
+import ExplanationPanel from "../components/explanation";
+import {explainPython, type Explanation} from "../lib/explain";
 import {api, isFinished, type Project, type Finding, type Review, type Hint} from "../lib/api";
 
 const Editor = dynamic(() => import("../components/code-editor"), {ssr:false});
@@ -31,6 +33,12 @@ function Workspace({token}:{token:string}) {
   const [level,setLevel]=useState(1);
   const [hint,setHint]=useState<Hint>();
   const [error,setError]=useState("");
+  const [explained,setExplained]=useState<{source:string;result:Explanation}|null>(null);
+  function explain() {
+    setError("");
+    try { setExplained({source:code,result:explainPython(code)}); }
+    catch (err) { setExplained(null);setError((err as Error).message); }
+  }
   const [busy,setBusy]=useState(false);
   useEffect(()=>{
     const abort=new AbortController();
@@ -92,7 +100,9 @@ function Workspace({token}:{token:string}) {
     }catch(e){setError((e as Error).message)}finally{setBusy(false)}
   }
   return <main className="workspace"><div className="top"><div><p className="label">Workspace</p><h1>Code review</h1></div>
-    <button className="primary" onClick={submit} disabled={busy || !code.trim() || (!!review && !isFinished(review.status))}>Run review</button></div>
+    <div className="review-actions"><button onClick={explain} disabled={!code.trim()}>Explain code</button>
+    <button className="primary" onClick={submit} disabled={busy || !code.trim() || (!!review && !isFinished(review.status))}>Run review</button></div></div>
+    {explained?.source===code && <ExplanationPanel result={explained.result}/>}
     {error && <p role="alert">{error} {review && <button onClick={()=>{setError("");setPollAttempt(n=>n+1)}}>Refresh review</button>}</p>}
     <div className="columns"><section className="panel"><div className="tools">
       <label>Project<select value={project} onChange={e=>setProject(e.target.value)}>

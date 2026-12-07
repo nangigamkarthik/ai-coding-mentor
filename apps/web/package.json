@@ -10,6 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@lezer/common": "^1.5.7",
+    "@lezer/python": "^1.1.21",
     "@monaco-editor/react": "^4.7.0",
     "monaco-editor": "^0.52.2",
     "next": "^15.5.29",

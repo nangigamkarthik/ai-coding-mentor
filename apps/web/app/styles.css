@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+.review-actions { display:flex; gap:.6rem; }
+.explanation { margin-top:1rem; padding:1.25rem; }
+.explanation-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem; margin-top:.75rem; }
+.explanation-grid p { margin:.55rem 0; overflow-wrap:anywhere; }
+.branches { padding-left:.85rem; border-left:2px solid #96b7b4; margin:.35rem 0 .45rem .3rem; }
+.branches li { position:relative; margin:.35rem 0; }
+.branches li::before { content:""; position:absolute; left:-.85rem; top:.95rem; width:.85rem; border-top:2px solid #96b7b4; }
+.diagram-node { display:inline-block; background:#e4f4ef; padding:.3rem .55rem; border-radius:.35rem; font-family:monospace; overflow-wrap:anywhere; }
+
 :root { color-scheme: light; color:#152e37; background:#f3f7f8; font-family: system-ui, sans-serif; }
 body { margin:0; min-height:100vh; }
 header { padding:1.1rem clamp(1rem,5vw,5rem); display:flex; align-items:center; justify-content:space-between; background:#142f38; color:white; }
