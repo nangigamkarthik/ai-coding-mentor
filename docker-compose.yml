@@ -8,6 +8,8 @@ x-backend: &backend
     REQUIRE_AUTH: 'true'
     REDIS_URL: redis://redis:6379/0
     QDRANT_URL: http://qdrant:6333
+    AI_PROVIDER: ${AI_PROVIDER:-openai}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     REVIEW_MODEL: ${REVIEW_MODEL:-gpt-4o-mini}
     GITHUB_APP_ID: ${GITHUB_APP_ID:-}

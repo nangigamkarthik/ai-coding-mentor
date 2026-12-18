@@ -10,6 +10,7 @@ from ai.rag.ingestion.index import COLLECTION, knowledge_documents
 
 
 class QdrantRetriever(BaseRetriever):
+    collection: str = COLLECTION
     url: str
     api_key: str | None = None
     embeddings: Embeddings
@@ -22,7 +23,7 @@ class QdrantRetriever(BaseRetriever):
     ) -> list[Document]:
         with httpx.Client(timeout=8) as client:
             response = client.post(
-                f"{self.url.rstrip('/')}/collections/{COLLECTION}/points/query",
+                f"{self.url.rstrip('/')}/collections/{self.collection}/points/query",
                 headers={"api-key": self.api_key} if self.api_key else {},
                 json={
                     "query": self.embeddings.embed_query(query),

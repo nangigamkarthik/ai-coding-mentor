@@ -2,7 +2,8 @@ from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
-from langchain_openai import OpenAIEmbeddings
+from ai.langchain.models.factory import get_embeddings
+from ai.rag.ingestion.index import collection_name
 from sqlalchemy import select
 
 from ai.agents.mentor.agent import MentorHint, make_hint
@@ -22,17 +23,13 @@ router = APIRouter(prefix="/mentor", tags=["Mentor"])
 @lru_cache(maxsize=1)
 def retriever() -> QdrantRetriever | None:
     settings = get_settings()
-    if not settings.OPENAI_API_KEY:
+    if not settings.active_key:
         return None
     return QdrantRetriever(
         url=settings.QDRANT_URL,
         api_key=settings.QDRANT_API_KEY,
-        embeddings=OpenAIEmbeddings(
-            model=settings.EMBEDDING_MODEL,
-            api_key=settings.OPENAI_API_KEY,
-            timeout=8,
-            max_retries=1,
-        ),
+        collection=collection_name(settings.AI_PROVIDER),
+        embeddings=get_embeddings(timeout=8),
     )
 
 

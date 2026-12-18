@@ -119,6 +119,48 @@ def test_structured_review_chain_and_canonical_conversion():
     assert canonical.verification_status == VerificationStatus.UNCERTAIN
 
 
-def test_get_chat_model_requires_api_key_when_unset():
+def test_get_chat_model_requires_api_key_when_unset(monkeypatch):
+    from apps.api.app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "AI_PROVIDER", "openai")
+    monkeypatch.setattr(get_settings(), "OPENAI_API_KEY", None)
     with pytest.raises(ValueError, match="OPENAI_API_KEY"):
         get_chat_model(api_key="")
+
+
+def test_gemini_review_and_embeddings(monkeypatch):
+    try:
+        import httpx2 as httpx
+    except ImportError:
+        import httpx
+    from ai.langchain.models.factory import get_embeddings
+    from apps.api.app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "AI_PROVIDER", "gemini")
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "mock-google-key")
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "unused")
+
+    def respond(client, request, **kwargs):
+        assert request.url.host == "generativelanguage.googleapis.com"
+        assert request.headers["authorization"] == "Bearer mock-google-key"
+        data = json.loads(request.content)
+        if request.url.path.endswith("/embeddings"):
+            assert data["input"] == ["test"]
+            assert data["model"] == "gemini-embedding-2"
+            return httpx.Response(200, request=request, json={
+                "data": [{"index": 0, "embedding": [0.5, 0.5], "object": "embedding"}]
+            })
+        assert data["model"] == "gemini-3.5-flash-lite"
+        assert data["response_format"]["type"] == "json_schema"
+        return httpx.Response(200, request=request, json={
+            "id": "mock", "model": data["model"], "created": 1, "object": "chat.completion",
+            "choices": [{"index": 0, "finish_reason": "stop", "message": {
+                "role": "assistant", "content": '{"summary":"OK","findings":[]}'
+            }}]
+        })
+
+    monkeypatch.setattr(httpx.Client, "send", respond)
+    assert get_embeddings().embed_query("test") == [0.5, 0.5]
+    result = get_chat_model().with_structured_output(AgentReviewOutput).invoke("test")
+    assert result.findings == []

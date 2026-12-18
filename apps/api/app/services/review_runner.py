@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 @lru_cache(maxsize=1)
 def review_graph():
     settings = get_settings()
-    model = get_chat_model(model_name=settings.REVIEW_MODEL) if settings.OPENAI_API_KEY else None
+    model = get_chat_model() if settings.active_key else None
     return build_review_graph(model)
 
 

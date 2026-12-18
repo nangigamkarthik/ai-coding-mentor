@@ -6,7 +6,12 @@ Copy `.env.example` to `.env`, then run `docker compose up --build -d`. Open [th
 
 A development API started directly with `uvicorn apps.api.app.main:app` uses in-memory storage and FastAPI background tasks. Docker Compose enables account isolation and PostgreSQL. Review workers can be scaled with `docker compose up -d --scale worker=2`. A worker that crashes leaves a lease that another worker can reclaim.
 
-With an empty OpenAI key, static analyzers and local mentoring work offline. Setting `OPENAI_API_KEY` sends submitted source and analysis evidence to the configured model provider. Use `REVIEW_MODEL` to select the model. To build the Qdrant knowledge collection after configuring the key, run `docker compose run --rm api python -m ai.rag.ingestion.index`. Mentor hints use Qdrant when the index and embeddings are available, and fall back to the bundled passages otherwise.
+Choose a provider in `.env`. With the selected provider's key empty, static analyzers and local mentoring work offline. With a key, reviews send submitted source and analysis evidence to that provider.
+
+- For Gemini, set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/apikey). Reviews use Gemini 3.5 Flash-Lite and retrieval uses Gemini Embedding 2.
+- For OpenAI, set `AI_PROVIDER=openai` (the default) and `OPENAI_API_KEY`. Use `REVIEW_MODEL` to select the OpenAI chat model.
+
+After changing providers, run `docker compose up -d --build --wait api worker`, then `docker compose exec -T api python -m ai.rag.ingestion.index`. Each provider uses a separate Qdrant collection. Mentor hints fall back to bundled passages when retrieval is unavailable.
 
 ## Review results
 
@@ -41,6 +46,6 @@ The workflow expects an AWS account, an existing **public subnet** with an inter
 | SUBNET_ID, ROUTE53_ZONE_ID, SITE_DOMAIN | Public subnet, hosted zone, and application hostname |
 | CONFIGURATION_SECRET_ARN | Secrets Manager JSON secret in the target region |
 
-The secret must contain a random SECRET_KEY of at least 32 characters and a random POSTGRES_PASSWORD of at least 24 URL-safe characters. Optional fields are OPENAI_API_KEY, REVIEW_MODEL, GITHUB_APP_ID, GITHUB_PRIVATE_KEY and GITHUB_WEBHOOK_SECRET. The host reads the secret through its instance profile. Protect changes to the production workflow and require deployment approval in the GitHub environment.
+The secret must contain a random SECRET_KEY of at least 32 characters and a random POSTGRES_PASSWORD of at least 24 URL-safe characters. Optional fields are AI_PROVIDER, GEMINI_API_KEY, OPENAI_API_KEY, REVIEW_MODEL, GITHUB_APP_ID, GITHUB_PRIVATE_KEY and GITHUB_WEBHOOK_SECRET. The host reads the secret through its instance profile. Protect changes to the production workflow and require deployment approval in the GitHub environment.
 
 Run the **Deploy CodeMentor to AWS** workflow from the default branch after configuring the account. It verifies the revision, provisions the host, uploads a Git archive, starts the release through Systems Manager, and checks the HTTPS health endpoint. Re-run a previously verified deployment revision to restore application code only after checking migration compatibility. Reusing the same host and Compose project preserves its data volumes.

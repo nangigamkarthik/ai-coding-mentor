@@ -29,10 +29,14 @@ def knowledge_documents() -> list[Document]:
     return documents
 
 
-def index_knowledge(client: httpx.Client, embeddings: Embeddings) -> int:
+def collection_name(provider: str) -> str:
+    return f"{COLLECTION}_gemini_2" if provider == "gemini" else COLLECTION
+
+
+def index_knowledge(client: httpx.Client, embeddings: Embeddings, name: str = COLLECTION) -> int:
     documents = knowledge_documents()
     vectors = embeddings.embed_documents([document.page_content for document in documents])
-    collection = f"/collections/{COLLECTION}"
+    collection = f"/collections/{name}"
     response = client.get(collection)
     if response.status_code == 404:
         client.put(
@@ -51,17 +55,16 @@ def index_knowledge(client: httpx.Client, embeddings: Embeddings) -> int:
 
 
 def main() -> None:
-    from langchain_openai import OpenAIEmbeddings
+    from ai.langchain.models.factory import get_embeddings
 
     from apps.api.app.core.config import get_settings
 
     settings = get_settings()
-    if not settings.OPENAI_API_KEY:
-        raise SystemExit("OPENAI_API_KEY is required to index the knowledge base.")
-    embeddings = OpenAIEmbeddings(model=settings.EMBEDDING_MODEL, api_key=settings.OPENAI_API_KEY)
+    embeddings = get_embeddings()
+    name = collection_name(settings.AI_PROVIDER)
     headers = {"api-key": settings.QDRANT_API_KEY} if settings.QDRANT_API_KEY else {}
     with httpx.Client(base_url=settings.QDRANT_URL, headers=headers, timeout=30) as client:
-        print(f"Indexed {index_knowledge(client, embeddings)} knowledge passages.")
+        print(f"Indexed {index_knowledge(client, embeddings, name)} knowledge passages.")
 
 
 if __name__ == "__main__":

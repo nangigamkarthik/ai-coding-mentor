@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import List
+from typing import List, Literal
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -49,9 +49,20 @@ class Settings(BaseSettings):
     SUPPORTED_LANGUAGES: List[str] = ["python"]
 
     # Optional AI Keys (Used in Phase 7+)
+    AI_PROVIDER: Literal["openai", "gemini"] = "openai"
     OPENAI_API_KEY: str | None = None
     ANTHROPIC_API_KEY: str | None = None
     GEMINI_API_KEY: str | None = None
+
+    @property
+    def active_key(self) -> str | None:
+        return self.GEMINI_API_KEY if self.AI_PROVIDER == "gemini" else self.OPENAI_API_KEY
+
+    @property
+    def model_url(self) -> str | None:
+        if self.AI_PROVIDER == "gemini":
+            return "https://generativelanguage.googleapis.com/v1beta/openai/"
+        return None
 
     @model_validator(mode="after")
     def validate_production(self):
