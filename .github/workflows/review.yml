@@ -1,24 +1,23 @@
 name: CodeMentor review
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
-    branches: [main]
-    paths: ['**/*.py']
+  workflow_run:
+    workflows: ["CodeMentor checks"]
+    types: [requested]
 permissions:
   contents: read
   pull-requests: write
 concurrency:
-  group: codementor-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: codementor-review-${{ github.event.workflow_run.head_sha }}
 jobs:
   review:
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       # Run only trusted base code. Fetch PR blobs as text through GitHub.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
