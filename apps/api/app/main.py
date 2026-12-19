@@ -15,7 +15,7 @@ from apps.api.app.core.errors import (
 )
 
 
-def create_app() -> FastAPI:
+def create_app(*, serve_dashboard: bool = False) -> FastAPI:
     settings = get_settings()
     setup_logging()
 
@@ -62,6 +62,12 @@ def create_app() -> FastAPI:
 
     # API Routers
     app.include_router(api_v1_router, prefix=settings.API_V1_STR)
+
+    if serve_dashboard:
+        from fastapi.staticfiles import StaticFiles
+
+        app.mount("/", StaticFiles(directory="public", html=True), name="dashboard")
+        return app
 
     # Top-level root endpoint
     @app.get("/", tags=["Root"])

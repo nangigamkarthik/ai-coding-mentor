@@ -19,7 +19,15 @@ Findings backed by a scanner rule or AST issue carry the evidence, file, line, s
 
 The mentor route is `GET /api/v1/mentor/{review_id}/{finding_id}?hint_level=1`. Levels 1–4 cover concept, location, change strategy, and worked guidance. `GET /api/v1/mentor/progress` returns counts of reviews containing each confirmed concept for the signed-in account.
 
-## GitHub App
+## Automatic GitHub reviews
+
+The CodeMentor review workflow starts when GitHub requests PR checks. It runs the default branch's reviewer, reads changed Python files as text, and uses the job token to comment on verified findings on added lines. It runs independently of the web host. Static checks work by default. Setting the repository Actions secret `GEMINI_API_KEY` also sends eligible Python files to Gemini.
+
+## Free Render deployment
+
+Deploy the repository's `render.yaml` as a Render Blueprint. The free web service serves the exported dashboard and runs migrations, the API and a review worker in one process. Set `GEMINI_API_KEY` in Render for model reviews, or leave it empty for static checks. The service uses bundled mentor passages. The free PostgreSQL instance expires after 30 days. Export important data before expiry. See [Render free service limits](https://render.com/docs/free).
+
+## Optional GitHub App webhook
 
 Create a GitHub App with read access to contents and read/write access to pull requests. Subscribe to pull request events, configure its webhook secret, and set the webhook URL to your host's `/api/v1/github/webhook`. Install the app only on repositories intended for review. Configure `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY`, and `GITHUB_WEBHOOK_SECRET` in the deployment environment.
 
