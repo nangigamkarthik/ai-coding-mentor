@@ -1,0 +1,32 @@
+name: CodeMentor review
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+    branches: [main]
+    paths: ['**/*.py']
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: codementor-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # Run only trusted base code. Fetch PR blobs as text through GitHub.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - name: Post verified inline findings
+        env:
+          REVIEW_TOKEN: ${{ github.token }}
+          AI_PROVIDER: gemini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m apps.api.app.github.action

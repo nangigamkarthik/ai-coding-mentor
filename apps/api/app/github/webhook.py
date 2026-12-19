@@ -43,11 +43,14 @@ class PullRequest(BaseModel):
     head: Head
 
 
-class PullEvent(BaseModel):
+class ReviewTarget(BaseModel):
     number: int = Field(gt=0)
-    installation: Installation
     repository: Repository
     pull_request: PullRequest
+
+
+class PullEvent(ReviewTarget):
+    installation: Installation
 
 
 def added_lines(patch: str) -> set[int]:
@@ -74,7 +77,7 @@ def pages(client: httpx.Client, path: str):
             break
 
 
-def review_pull_request(client: httpx.Client, event: PullEvent) -> None:
+def review_pull_request(client: httpx.Client, event: ReviewTarget) -> None:
     repo = "/repos/" + event.repository.full_name
     pull = f"{repo}/pulls/{event.number}"
     head = event.pull_request.head.sha
