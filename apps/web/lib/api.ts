@@ -8,6 +8,7 @@ export type Review = {
   overall_score: number | null;
   scores: Record<string, number> | null;
   findings_count: number;
+  specialist_status?: Record<string, string>;
 };
 export type Finding = {
   id: string;

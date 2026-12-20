@@ -23,7 +23,7 @@ router = APIRouter(prefix="/mentor", tags=["Mentor"])
 @lru_cache(maxsize=1)
 def retriever() -> QdrantRetriever | None:
     settings = get_settings()
-    if not settings.active_key:
+    if not settings.active_key or not settings.QDRANT_URL:
         return None
     return QdrantRetriever(
         url=settings.QDRANT_URL,

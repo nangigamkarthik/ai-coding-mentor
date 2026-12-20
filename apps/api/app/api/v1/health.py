@@ -21,18 +21,20 @@ def get_health(response: Response, settings: Settings = Depends(get_settings)) -
         except Exception:
             services.database = "unavailable"
             response.status_code = 503
-        try:
-            from redis import Redis
-            with Redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2) as redis:
-                redis.ping()
-            services.redis = "operational"
-        except Exception:
-            services.redis = "unavailable"
-        try:
-            httpx.get(settings.QDRANT_URL.rstrip("/") + "/readyz", timeout=2).raise_for_status()
-            services.qdrant = "operational"
-        except httpx.HTTPError:
-            services.qdrant = "unavailable"
+        if settings.REDIS_URL:
+            try:
+                from redis import Redis
+                with Redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2) as redis:
+                    redis.ping()
+                services.redis = "operational"
+            except Exception:
+                services.redis = "unavailable"
+        if settings.QDRANT_URL:
+            try:
+                httpx.get(settings.QDRANT_URL.rstrip("/") + "/readyz", timeout=2).raise_for_status()
+                services.qdrant = "operational"
+            except httpx.HTTPError:
+                services.qdrant = "unavailable"
     return HealthResponse(
         status="degraded" if "unavailable" in services.model_dump().values() else "ok",
         version=settings.VERSION,

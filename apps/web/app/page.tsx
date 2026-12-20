@@ -120,6 +120,18 @@ function Workspace({token}:{token:string}) {
       <Editor code={code} setCode={setCode} findings={code===reviewedCode ? findings : []} selected={code===reviewedCode ? selected : undefined}/>
     </section><aside className="panel results"><h2>Review findings</h2>
       <p role="status">{review ? review.status.toLowerCase().replaceAll("_"," ") : "Submit a file to see its findings."}</p>
+      {review && isFinished(review.status) && review.status !== "FAILED" && (
+        Object.keys(review.specialist_status ?? {}).length ? (
+          <details>
+            <summary>AI agent results</summary>
+            <ul>
+              {Object.entries(review.specialist_status ?? {}).map(([name, status]) => (
+                <li key={name}>{name} · {status.toLowerCase()}</li>
+              ))}
+            </ul>
+          </details>
+        ) : <p>Static checks only</p>
+      )}
       {review?.scores && <dl>{Object.entries(review.scores).map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}/100</dd></div>)}</dl>}
       {review && isFinished(review.status) && review.status!=="FAILED" && !findings.length && <p>No findings reported.</p>}
       {findings.map(f=><button className="finding" key={f.id} aria-pressed={selected?.id===f.id} onClick={()=>{setSelected(f);setLevel(1)}}>

@@ -10,6 +10,9 @@ from sqlalchemy.engine import make_url
 
 
 def main() -> None:
+    # Standalone deployments use PostgreSQL jobs and bundled mentor passages.
+    os.environ.setdefault("REDIS_URL", "")
+    os.environ.setdefault("QDRANT_URL", "")
     url = make_url(os.environ["DATABASE_URL"])
     os.environ["DATABASE_URL"] = url.set(drivername="postgresql+psycopg").render_as_string(
         hide_password=False
